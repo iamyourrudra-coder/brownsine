@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love Quest 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #ffd6e8, #fff0f6);
+  font-family: "Segoe UI", cursive;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.card {
+  background: white;
+  width: 330px;
+  padding: 30px;
+  border-radius: 30px;
+  box-shadow: 0 20px 50px rgba(255,105,180,0.25);
+  text-align: center;
+  z-index: 2;
+}
+
+h1 {
+  color: #ff4d88;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+p {
+  color: #ff6f9f;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 20px;
+  border: 1px solid #ffd1e3;
+  text-align: center;
+  font-size: 16px;
+}
+
+button {
+  margin-top: 20px;
+  background: linear-gradient(135deg, #ff4d88, #ff7aa8);
+  border: none;
+  color: white;
+  padding: 12px 26px;
+  font-size: 16px;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+.option {
+  background: #ffe6ef;
+  color: #ff4d88;
+  padding: 12px;
+  border-radius: 20px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #ff4d88;
+  color: white;
+}
+
+.hidden { display: none; }
+
+.win-text {
+  font-size: 18px;
+  color: #ff4d88;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 5px #ff9ecb; }
+  to { text-shadow: 0 0 15px #ff4d88; }
+}
+
+.heart {
+  position: absolute;
+  font-size: 18px;
+  animation: fall linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  from { transform: translateY(-10vh); opacity: 1; }
+  to { transform: translateY(110vh); opacity: 0; }
+}
+
+#muteBtn {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: #ff4d88;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 10;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO -->
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="heartbeat">
+  <source src="heartbeat.mp3" type="audio/mpeg">
+</audio>
+
+<button id="muteBtn" onclick="toggleMusic()">🔊</button>
+
+<div class="card">
+
+  <div id="nameScreen">
+    <h1>Your name 💕</h1>
+    <input id="nameInput" value="Jaanuu">
+    <button onclick="startQuiz()">Start Quest 💖</button>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <h1 id="question"></h1>
+    <div id="options"></div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <h1>🏆 Quest Completed!</h1>
+    <p class="win-text">
+      You won the quest…<br>
+      <strong>and my heart too 💖</strong>
+    </p>
+    <button onclick="showLove()">Claim your prize 💝</button>
+  </div>
+
+  <div id="loveScreen" class="hidden">
+    <h1>💖 I love youuu 💖</h1>
+    <p id="loveText"></p>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  { q: "How do you feel when you think of me?", options: ["Happy 😊","Safe 💞","Loved ❤️","All 💖"] },
+  { q: "What do you miss the most?", options: ["Smile 😊","Voice 🎶","Hugs 🤍","Everything 😌"] },
+  { q: "I feel like…", options: ["Home 🏡","Peace 🌸","Love ❤️","All 🥹"] },
+  { q: "Best moment with me?", options: ["Late talks 🌙","Laughing 😄","Together 🤍","Always 😏"] },
+  { q: "One word for us?", options: ["Forever ♾️","Soulmates 💫","Love 💖","Mine 😌"] }
+];
+
+let current = 0;
+let userName = "Jaanuu";
+
+const bgMusic = document.getElementById("bgMusic");
+const heartbeat = document.getElementById("heartbeat");
+const muteBtn = document.getElementById("muteBtn");
+
+bgMusic.volume = 0.4;
+heartbeat.volume = 0.7;
+
+let isMuted = false;
+
+function toggleMusic() {
+  isMuted = !isMuted;
+  bgMusic.muted = isMuted;
+  heartbeat.muted = isMuted;
+  muteBtn.innerText = isMuted ? "🔇" : "🔊";
+}
+
+function startQuiz() {
+  userName = document.getElementById("nameInput").value || "Jaanuu";
+  document.getElementById("nameScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  loadQuestion();
+  bgMusic.play().catch(()=>{});
+}
+
+function loadQuestion() {
+  document.getElementById("question").innerText = questions[current].q;
+  const opt = document.getElementById("options");
+  opt.innerHTML = "";
+  questions[current].options.forEach(o=>{
+    const d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+    d.onclick=nextQuestion;
+    opt.appendChild(d);
+  });
+}
+
+function nextQuestion() {
+  current++;
+  if(current<questions.length) loadQuestion();
+  else {
+    document.getElementById("quizScreen").classList.add("hidden");
+    document.getElementById("resultScreen").classList.remove("hidden");
+  }
+}
+
+function showLove() {
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("loveScreen").classList.remove("hidden");
+  document.getElementById("loveText").innerText =
+    `I love you so much, ${userName} 🥺💗
+You didn’t just win the quest… you won my whole heart.`;
+
+  bgMusic.volume = 0.2;
+  heartbeat.currentTime = 0;
+  heartbeat.play().catch(()=>{});
+  startHearts();
+}
+
+function startHearts() {
+  setInterval(()=>{
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerText=Math.random()>0.5?"❤️":"💗";
+    h.style.left=Math.random()*100+"vw";
+    h.style.animationDuration=4+Math.random()*4+"s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),8000);
+  },250);
+}
+</script>
+
+</body>
+</html>
